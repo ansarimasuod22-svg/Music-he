@@ -4,104 +4,324 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SlowVibe Music Studio</title>
+<meta name="theme-color" content="#090510">
+<title>SlowVibe - Neon Music Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090711;color:white;font-family:Arial;padding:20px}
-h1{text-align:center;color:#bb80ff;font-size:34px}
-p{text-align:center;color:#c9b4e8}
-.card{background:#1c1429;padding:18px;border-radius:18px;margin:18px 0}
-button{width:100%;padding:15px;margin:7px 0;border:1px solid #a65aff;border-radius:12px;background:#28163e;color:white;font-size:16px}
-button:active,button.active{background:#873bff}
-input{width:100%;margin:12px 0}
-audio{width:100%;margin-top:15px}
+body{
+ margin:0;background:#090510;color:white;
+ font-family:Arial,sans-serif;padding:20px 16px 35px;
+}
+.app{max-width:480px;margin:auto}
+header{text-align:center;padding:15px 0 24px}
+.logo{
+ font-size:34px;font-weight:900;letter-spacing:2px;
+ color:#d5a0ff;text-shadow:0 0 12px #a23cff,0 0 30px #8b2aff;
+}
+.tag{color:#a78bbf;font-size:11px;letter-spacing:4px;margin-top:8px}
+.card{
+ background:linear-gradient(145deg,#1b1029,#100b19);
+ border:1px solid #48236a;border-radius:23px;
+ padding:20px;margin:15px 0;
+ box-shadow:0 0 18px #8b24ff12;
+}
+.section-title{
+ font-size:13px;letter-spacing:2px;color:#c78bff;
+ margin:0 0 17px;font-weight:bold;
+}
+.art{
+ width:190px;height:190px;border-radius:50%;
+ margin:8px auto 20px;display:flex;align-items:center;
+ justify-content:center;position:relative;
+ background:radial-gradient(circle,#46206b,#160d25 60%,#090510);
+ border:3px solid #a34cff;
+ box-shadow:0 0 15px #a34cff,0 0 45px #7020bb;
+}
+.art:before{
+ content:"";position:absolute;inset:12px;
+ border:1px dashed #d6a4ff;border-radius:50%;
+ animation:spin 12s linear infinite;
+}
+.art span{font-size:70px;filter:drop-shadow(0 0 15px #c16cff)}
+@keyframes spin{to{transform:rotate(360deg)}}
+canvas{
+ width:100%;height:65px;display:block;
+ margin:8px 0 12px;
+}
+.song-name{text-align:center;font-size:19px;font-weight:bold}
+.song-sub{text-align:center;color:#9b83b4;font-size:12px;margin:7px}
+.upload{
+ display:block;width:100%;padding:15px;
+ text-align:center;border:1px dashed #b66aff;
+ border-radius:13px;color:#dfb8ff;background:#211331;
+ cursor:pointer;margin-top:12px;
+}
+input[type=file]{display:none}
+audio{width:100%;height:42px;margin-top:12px}
+.btn{
+ padding:14px 8px;border:1px solid #8742bd;
+ border-radius:13px;background:#20132f;color:white;
+ font-size:13px;font-weight:bold;cursor:pointer;
+ transition:.2s;
+}
+.btn:active,.btn.active{
+ background:#8d35d8;box-shadow:0 0 17px #a23cff;
+}
+.primary{
+ width:100%;padding:17px;border:0;border-radius:14px;
+ background:linear-gradient(90deg,#7624c5,#b34aff);
+ color:white;font-size:16px;font-weight:bold;
+ box-shadow:0 0 20px #9b36ed80;cursor:pointer;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .btn:last-child:nth-child(odd){grid-column:span 2}
+label{font-size:12px;color:#c9a8e9}
+input[type=range]{width:100%;accent-color:#c36aff;margin:14px 0 20px}
+.value{float:right;color:#d6a1ff}
+.status{text-align:center;color:#bd8de5;font-size:12px;margin-top:12px}
+.footer{text-align:center;color:#705a83;font-size:11px;margin:25px 0}
 </style>
 </head>
 <body>
-<h1>🎧 SlowVibe</h1>
-<p>FEEL EVERY BEAT</p>
+<div class="app">
+
+<header>
+ <div class="logo">✦ SLOWVIBE</div>
+ <div class="tag">NEON MUSIC STUDIO</div>
+</header>
 
 <div class="card">
-<h3>Choose Your Song 🎵</h3>
-<input type="file" id="song" accept="audio/*">
-<audio id="player" controls></audio>
+ <div class="section-title">NOW PLAYING</div>
+ <div class="art"><span>🎧</span></div>
+ <div class="song-name" id="songName">No Song Selected</div>
+ <div class="song-sub">Your personal music experience</div>
+ <label class="upload" for="song">＋ CHOOSE YOUR SONG</label>
+ <input id="song" type="file" accept="audio/*">
+ <audio id="player" controls preload="metadata"></audio>
+ <canvas id="visualizer"></canvas>
+ <div class="status" id="status">Ready to vibe ✨</div>
 </div>
 
 <div class="card">
-<h3>Audio Effects</h3>
-<button onclick="slow()">Slowed + Reverb</button>
-<button onclick="spatial(8)">8D Audio</button>
-<button onclick="spatial(16)">16D Audio</button>
-<button onclick="spatial(32)">32D Audio</button>
-<button onclick="spatial(200)">200D Audio</button>
-<button onclick="normal()">Normal Audio</button>
+ <div class="section-title">✦ ONE TOUCH EFFECTS</div>
+ <button class="primary" onclick="slowed()">⚡ SLOWED + REVERB</button>
+ <div style="height:12px"></div>
+ <div class="grid">
+  <button class="btn" onclick="spatial(8)">◉ 8D AUDIO</button>
+  <button class="btn" onclick="spatial(16)">◉ 16D AUDIO</button>
+  <button class="btn" onclick="spatial(32)">◉ 32D AUDIO</button>
+  <button class="btn" onclick="spatial(200)">◉ 200D AUDIO</button>
+  <button class="btn" onclick="normal()">↻ NORMAL AUDIO</button>
+ </div>
 </div>
 
 <div class="card">
-<h3>Speed Control</h3>
-<input type="range" min=".5" max="1.5" step=".05" value="1"
-oninput="player.playbackRate=this.value">
+ <div class="section-title">🎚 SOUND CONTROL</div>
 
-<h3>Reverb Control</h3>
-<input type="range" id="reverb" min="0" max="1" step=".05" value=".4">
+ <label>Playback Speed <span class="value" id="speedVal">1.00x</span></label>
+ <input id="speed" type="range" min=".5" max="1.5" step=".05" value="1">
+
+ <label>Reverb <span class="value" id="reverbVal">25%</span></label>
+ <input id="reverb" type="range" min="0" max=".7" step=".05" value=".25">
+
+ <label>Movement <span class="value" id="moveVal">50%</span></label>
+ <input id="movement" type="range" min="0" max="1" step=".05" value=".5">
+</div>
+
+<div class="footer">SLOWVIBE • FEEL EVERY BEAT 💜</div>
 </div>
 
 <script>
 const player=document.getElementById("player");
-let ctx,source,pan,gain,delay;
+const statusText=document.getElementById("status");
+const canvas=document.getElementById("visualizer");
+const draw=canvas.getContext("2d");
 
-document.getElementById("song").onchange=e=>{
-if(e.target.files[0]){
-player.src=URL.createObjectURL(e.target.files[0]);
-}
-};
+let ctx,source,pan,dry,delay,filter,feedback,wetGain;
+let analyser,lfo,depth;
+let fileURL=null;
+let animationStarted=false;
+let mode=0;
 
 function setup(){
-if(ctx)return;
-ctx=new AudioContext();
-source=ctx.createMediaElementSource(player);
-pan=ctx.createStereoPanner();
-gain=ctx.createGain();
-delay=ctx.createDelay(1);
-delay.delayTime.value=.25;
-let wet=ctx.createGain();
-wet.gain.value=.35;
-source.connect(pan);
-pan.connect(gain);
-gain.connect(ctx.destination);
-pan.connect(delay);
-delay.connect(wet);
-wet.connect(ctx.destination);
+ if(ctx)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw Error("Audio processing not supported");
+ ctx=new AC({latencyHint:"playback"});
+
+ source=ctx.createMediaElementSource(player);
+ pan=ctx.createStereoPanner();
+ dry=ctx.createGain();
+ delay=ctx.createDelay(1);
+ filter=ctx.createBiquadFilter();
+ feedback=ctx.createGain();
+ wetGain=ctx.createGain();
+ analyser=ctx.createAnalyser();
+
+ analyser.fftSize=256;
+ analyser.smoothingTimeConstant=.85;
+
+ filter.type="lowpass";
+ filter.frequency.value=4000;
+ delay.delayTime.value=.22;
+ feedback.gain.value=.15;
+ wetGain.gain.value=.25;
+
+ source.connect(pan);
+ pan.connect(dry);
+ dry.connect(analyser);
+
+ pan.connect(delay);
+ delay.connect(filter);
+ filter.connect(feedback);
+ feedback.connect(delay);
+ filter.connect(wetGain);
+ wetGain.connect(analyser);
+
+ analyser.connect(ctx.destination);
+
+ lfo=ctx.createOscillator();
+ depth=ctx.createGain();
+ lfo.type="sine";
+ lfo.frequency.value=.08;
+ depth.gain.value=0;
+ lfo.connect(depth);
+ depth.connect(pan.pan);
+ lfo.start();
+
+ if(!animationStarted){
+  animationStarted=true;
+  requestAnimationFrame(visualize);
+ }
 }
-function start(){
-if(!player.src){alert("First choose a song!");return false}
-setup();
-if(ctx.state==="suspended")ctx.resume();
-player.play();
-return true;
+
+function visualize(){
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+ const dpr=Math.min(devicePixelRatio||1,2);
+ if(canvas.width!==w*dpr||canvas.height!==h*dpr){
+  canvas.width=w*dpr;canvas.height=h*dpr;
+ }
+ draw.setTransform(dpr,0,0,dpr,0,0);
+ draw.clearRect(0,0,w,h);
+ draw.shadowBlur=12;
+ draw.shadowColor="#b14cff";
+ draw.strokeStyle="#c37aff";
+ draw.lineWidth=2;
+ draw.beginPath();
+
+ if(analyser){
+  const data=new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  const count=50;
+  const gap=3;
+  const bw=(w-count*gap)/count;
+  for(let i=0;i<count;i++){
+   const v=data[i]/255;
+   const bh=Math.max(3,v*(h-5));
+   draw.fillStyle=i%2?"#8535cb":"#d08aff";
+   draw.fillRect(i*(bw+gap),h-bh,bw,bh);
+  }
+ }else{
+  for(let i=0;i<45;i++){
+   const bh=3+Math.abs(Math.sin(Date.now()/400+i*.3))*8;
+   draw.fillStyle="#8739bb";
+   draw.fillRect(i*(w/45),h-bh,w/90,bh);
+  }
+ }
+ requestAnimationFrame(visualize);
 }
-function slow(){
-if(!start())return;
-player.playbackRate=.8;
+
+async function start(){
+ if(!player.src){
+  statusText.textContent="Please select a song first";
+  return false;
+ }
+ try{
+  setup();
+  if(ctx.state==="suspended")await ctx.resume();
+  await player.play();
+  return true;
+ }catch(e){
+  statusText.textContent="Tap Play to start audio";
+  return false;
+ }
 }
-function spatial(level){
-if(!start())return;
-let rate=2*Math.PI/(level*3);
-let startTime=ctx.currentTime;
-function move(){
-if(player.paused)return;
-pan.pan.value=Math.sin((ctx.currentTime-startTime)*rate*8);
-requestAnimationFrame(move);
+
+document.getElementById("song").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(fileURL)URL.revokeObjectURL(fileURL);
+ fileURL=URL.createObjectURL(file);
+ player.src=fileURL;
+ player.load();
+ document.getElementById("songName").textContent=file.name;
+ statusText.textContent="Song loaded successfully 💜";
+ normal();
+});
+
+async function slowed(){
+ if(!await start())return;
+ mode=1;
+ player.playbackRate=.8;
+ document.getElementById("speed").value=.8;
+ document.getElementById("speedVal").textContent=".80x";
+ pan.pan.setTargetAtTime(0,ctx.currentTime,.1);
+ depth.gain.setTargetAtTime(0,ctx.currentTime,.1);
+ wetGain.gain.setTargetAtTime(.4,ctx.currentTime,.1);
+ document.getElementById("reverb").value=.4;
+ document.getElementById("reverbVal").textContent="40%";
+ statusText.textContent="Slowed + Reverb enabled 💜";
 }
-move();
+
+async function spatial(level){
+ if(!await start())return;
+ mode=2;
+ const rates={8:.08,16:.12,32:.18,200:.25};
+ lfo.frequency.setTargetAtTime(rates[level],ctx.currentTime,.1);
+ depth.gain.setTargetAtTime(
+  Number(document.getElementById("movement").value),
+  ctx.currentTime,.1
+ );
+ statusText.textContent=level+"D stereo movement enabled 🎧";
 }
+
 function normal(){
-player.playbackRate=1;
-if(pan)pan.pan.value=0;
+ mode=0;
+ player.playbackRate=1;
+ document.getElementById("speed").value=1;
+ document.getElementById("speedVal").textContent="1.00x";
+ document.getElementById("reverb").value=0;
+ document.getElementById("reverbVal").textContent="0%";
+ if(ctx){
+  depth.gain.setTargetAtTime(0,ctx.currentTime,.1);
+  pan.pan.setTargetAtTime(0,ctx.currentTime,.1);
+  wetGain.gain.setTargetAtTime(0,ctx.currentTime,.1);
+ }
+ statusText.textContent="Normal audio selected";
 }
-document.getElementById("reverb").oninput=e=>{
-setup();
-};
+
+document.getElementById("speed").addEventListener("input",e=>{
+ const v=Number(e.target.value);
+ player.playbackRate=v;
+ document.getElementById("speedVal").textContent=v.toFixed(2)+"x";
+});
+
+document.getElementById("reverb").addEventListener("input",e=>{
+ const v=Number(e.target.value);
+ document.getElementById("reverbVal").textContent=Math.round(v*100)+"%";
+ if(ctx)wetGain.gain.setTargetAtTime(v,ctx.currentTime,.05);
+});
+
+document.getElementById("movement").addEventListener("input",e=>{
+ const v=Number(e.target.value);
+ document.getElementById("moveVal").textContent=Math.round(v*100)+"%";
+ if(ctx&&mode===2)depth.gain.setTargetAtTime(v,ctx.currentTime,.1);
+});
+
+player.addEventListener("waiting",()=>statusText.textContent="Loading...");
+player.addEventListener("playing",()=>statusText.textContent="Playing 🎵");
+player.addEventListener("ended",()=>statusText.textContent="Song finished");
 </script>
 </body>
 </html>
