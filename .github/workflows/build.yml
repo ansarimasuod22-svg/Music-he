@@ -1,5 +1,5 @@
 
-name: SlowVibe Android APK
+name: SlowVibe APK Build
 
 on:
   workflow_dispatch:
@@ -18,13 +18,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android
-        uses: android-actions/setup-android@v3
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.9
 
       - name: Build APK
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
