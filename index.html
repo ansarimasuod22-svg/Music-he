@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SlowVibe Music Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090711;color:white;font-family:Arial;padding:20px}
+h1{text-align:center;color:#bb80ff;font-size:34px}
+p{text-align:center;color:#c9b4e8}
+.card{background:#1c1429;padding:18px;border-radius:18px;margin:18px 0}
+button{width:100%;padding:15px;margin:7px 0;border:1px solid #a65aff;border-radius:12px;background:#28163e;color:white;font-size:16px}
+button:active,button.active{background:#873bff}
+input{width:100%;margin:12px 0}
+audio{width:100%;margin-top:15px}
+</style>
+</head>
+<body>
+<h1>🎧 SlowVibe</h1>
+<p>FEEL EVERY BEAT</p>
+
+<div class="card">
+<h3>Choose Your Song 🎵</h3>
+<input type="file" id="song" accept="audio/*">
+<audio id="player" controls></audio>
+</div>
+
+<div class="card">
+<h3>Audio Effects</h3>
+<button onclick="slow()">Slowed + Reverb</button>
+<button onclick="spatial(8)">8D Audio</button>
+<button onclick="spatial(16)">16D Audio</button>
+<button onclick="spatial(32)">32D Audio</button>
+<button onclick="spatial(200)">200D Audio</button>
+<button onclick="normal()">Normal Audio</button>
+</div>
+
+<div class="card">
+<h3>Speed Control</h3>
+<input type="range" min=".5" max="1.5" step=".05" value="1"
+oninput="player.playbackRate=this.value">
+
+<h3>Reverb Control</h3>
+<input type="range" id="reverb" min="0" max="1" step=".05" value=".4">
+</div>
+
+<script>
+const player=document.getElementById("player");
+let ctx,source,pan,gain,delay;
+
+document.getElementById("song").onchange=e=>{
+if(e.target.files[0]){
+player.src=URL.createObjectURL(e.target.files[0]);
+}
+};
+
+function setup(){
+if(ctx)return;
+ctx=new AudioContext();
+source=ctx.createMediaElementSource(player);
+pan=ctx.createStereoPanner();
+gain=ctx.createGain();
+delay=ctx.createDelay(1);
+delay.delayTime.value=.25;
+let wet=ctx.createGain();
+wet.gain.value=.35;
+source.connect(pan);
+pan.connect(gain);
+gain.connect(ctx.destination);
+pan.connect(delay);
+delay.connect(wet);
+wet.connect(ctx.destination);
+}
+function start(){
+if(!player.src){alert("First choose a song!");return false}
+setup();
+if(ctx.state==="suspended")ctx.resume();
+player.play();
+return true;
+}
+function slow(){
+if(!start())return;
+player.playbackRate=.8;
+}
+function spatial(level){
+if(!start())return;
+let rate=2*Math.PI/(level*3);
+let startTime=ctx.currentTime;
+function move(){
+if(player.paused)return;
+pan.pan.value=Math.sin((ctx.currentTime-startTime)*rate*8);
+requestAnimationFrame(move);
+}
+move();
+}
+function normal(){
+player.playbackRate=1;
+if(pan)pan.pan.value=0;
+}
+document.getElementById("reverb").oninput=e=>{
+setup();
+};
+</script>
+</body>
+</html>
